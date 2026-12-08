@@ -1,93 +1,2340 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>處理組戰績排名</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.78);
+    }
+    /* ==================== 淡化背景浮水印 ==================== */
+    .custom-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: url('data:image/webp;base64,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');
+      background-position: center 42%;
+      background-size: min(88vw, 400px) auto;
+      background-repeat: no-repeat;
+      opacity: 0.22;
+    }
+    .custom-bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 42%, rgba(2, 6, 23, 0.12) 0%, rgba(2, 6, 23, 0.72) 68%, rgba(2, 6, 23, 0.95) 100%);
+    }
+    /* ==================== 場次拖曳排序高亮與動畫 ==================== */
+    .match-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.25s ease,
+                  border-color 0.25s ease,
+                  opacity 0.2s ease,
+                  background-color 0.25s ease;
+    }
+    .match-card.is-dragging {
+      opacity: 1 !important;
+      transform: scale(1.03) !important;
+      border-color: #f59e0b !important;
+      background: rgba(30, 27, 18, 0.97) !important;
+      box-shadow: 0 20px 45px -8px rgba(0, 0, 0, 0.85), 0 0 0 2px rgba(245, 158, 11, 0.75) !important;
+      z-index: 40;
+      position: relative;
+      transition: none !important;
+    }
+    .match-card.is-other-dimmed {
+      opacity: 0.5;
+    }
+    .match-card.just-moved {
+      border-color: rgba(245, 158, 11, 0.85) !important;
+      background: rgba(30, 27, 20, 0.92) !important;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.25) !important;
+    }
+    .drag-handle {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 selection:bg-amber-500 selection:text-slate-950 relative">
 
+  <!-- 淡化背景插畫與暗角遮罩 -->
+  <div class="custom-bg-layer" aria-hidden="true"></div>
+  <div class="custom-bg-vignette" aria-hidden="true"></div>
 
+  <!-- 頂部浮動通知 Toast -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2 pointer-events-none w-[90vw] max-w-sm"></div>
 
+  <!-- 頂部導覽列（手機優先嚴格單排防換行） -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-xl">
+    <div class="max-w-lg mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <!-- 品牌圖示 + 單行主標題 -->
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+          <svg class="w-4 h-4 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.454 7.454 0 00.981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 007.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 002.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 012.916.52 6.003 6.003 0 01-5.395 4.972m0 0a6.726 6.726 0 01-2.749 1.35m0 0a6.772 6.772 0 01-3.044 0" />
+          </svg>
+        </div>
+        <h1 class="text-sm sm:text-base font-black tracking-tight text-white truncate whitespace-nowrap">處理組戰績排名</h1>
+      </div>
 
-處理組戰績排名
-紀錄戰績 結算
-累計場次 🏸
-20 場
-全員場次同步
-最長連勝 🔥
-- 連勝
-尚無連勝紀錄
-最長連敗 ❄️
-- 連敗
-尚無連敗紀錄
-排行榜 近期對戰記錄 搭檔勝率 歷史戰績
-點擊圓形頭像可更換大頭貼 依勝率即時排序
+      <!-- 操作按鈕列：1.紀錄戰績 2.結算 3.新增選手(圖示) 4.播放排名動畫(圖示) 5.分享/同步網址(圖示) -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="btn-record-match" class="h-9 px-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center gap-1 shadow-md shadow-emerald-500/20 transition-all active:scale-95 whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>紀錄戰績</span>
+        </button>
 
-🤝 搭檔組合勝率速覽
-完整對陣表 →
+        <button type="button" id="btn-settle-month" class="h-9 px-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center gap-1 shadow-md shadow-amber-500/20 transition-all active:scale-95 whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+          </svg>
+          <span>結算</span>
+        </button>
 
-📅 比賽日期篩選 指定日曆
+        <button type="button" id="btn-add-player" title="新增選手" aria-label="新增選手" class="w-9 h-9 rounded-xl bg-slate-800/95 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center transition-all active:scale-95 shrink-0">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z" />
+          </svg>
+        </button>
 
-點擊左側 ▲▼ 或按住 ⋮⋮ 上下調整場次順序
+        <button type="button" id="btn-play-animation" title="播放排名動畫" aria-label="播放排名動畫" class="w-9 h-9 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 border border-indigo-400/45 text-indigo-300 flex items-center justify-center transition-all active:scale-95 shrink-0">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </button>
 
-🤝 雙打搭檔組合勝率統計
-依合拍勝率排序
+        <button type="button" id="btn-share-sync" title="分享/同步網址" aria-label="分享/同步網址" class="w-9 h-9 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 border border-sky-400/45 text-sky-300 flex items-center justify-center transition-all active:scale-95 shrink-0">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
 
-雙打搭檔組合勝率榜
-統計本季已登錄對戰之雙打合拍戰績
-0 場已統計
+  <!-- 主要內容區 -->
+  <main class="relative z-10 max-w-lg mx-auto px-3 pt-3 pb-8">
 
-2v2 組合正面交手戰績
-各組雙打陣容直接碰頭的勝負紀錄
+    <!-- 三欄核心數據總覽看板 (手機三欄並排不折行) -->
+    <section class="grid grid-cols-3 gap-2 mb-3">
+      <!-- 1. 累計場次 -->
+      <div class="glass-card rounded-2xl p-2.5 flex flex-col justify-between min-w-0">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[11px] font-bold text-slate-400 whitespace-nowrap">累計場次</span>
+          <span class="text-xs">🏸</span>
+        </div>
+        <div class="mt-1 flex items-baseline gap-1">
+          <span id="stat-total-matches" class="text-xl font-black text-white tabular-nums whitespace-nowrap">20</span>
+          <span class="text-[11px] font-bold text-slate-400 whitespace-nowrap">場</span>
+        </div>
+        <p id="stat-matches-note" class="text-[10px] text-emerald-400/90 mt-1 truncate whitespace-nowrap">全員場次同步</p>
+      </div>
 
-點擊鉛筆可改名，展開可看完整場次與影片 共 0 期
+      <!-- 2. 近期最長連勝 -->
+      <div class="glass-card rounded-2xl p-2.5 flex flex-col justify-between min-w-0 border-amber-500/25">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[11px] font-bold text-slate-400 whitespace-nowrap">最長連勝</span>
+          <span class="text-xs">🔥</span>
+        </div>
+        <div class="mt-1 flex items-baseline gap-1">
+          <span id="stat-max-win-streak" class="text-xl font-black text-amber-400 tabular-nums whitespace-nowrap">-</span>
+          <span class="text-[11px] font-bold text-amber-400/80 whitespace-nowrap">連勝</span>
+        </div>
+        <p id="stat-max-win-holders" class="text-[10px] font-bold text-slate-300 mt-1 truncate whitespace-nowrap">尚無連勝紀錄</p>
+      </div>
 
-對戰規則：單局 15 分制；四人輪轉須完成完整一輪（當日 3 種搭檔組合皆對戰過），未滿完整輪次之零星場次不列入戰績計算。
-結算規則：以一個月為結算週期；若當月累計對戰輪數（場次）不足，則自動併入下個月合併計算。
-🏸 紀錄雙打戰績
-✕
-比賽日期（可點選日曆）
-比分（選填，如 15 : 12）
-:
-點擊選手依序填入（勝方兩位 → 敗方兩位） 清空重選
+      <!-- 3. 近期最長連敗 -->
+      <div class="glass-card rounded-2xl p-2.5 flex flex-col justify-between min-w-0 border-rose-500/25">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[11px] font-bold text-slate-400 whitespace-nowrap">最長連敗</span>
+          <span class="text-xs">❄️</span>
+        </div>
+        <div class="mt-1 flex items-baseline gap-1">
+          <span id="stat-max-loss-streak" class="text-xl font-black text-rose-400 tabular-nums whitespace-nowrap">-</span>
+          <span class="text-[11px] font-bold text-rose-400/80 whitespace-nowrap">連敗</span>
+        </div>
+        <p id="stat-max-loss-holders" class="text-[10px] font-bold text-slate-300 mt-1 truncate whitespace-nowrap">尚無連敗紀錄</p>
+      </div>
+    </section>
 
+    <!-- 四大分頁導覽列 (單排不換行，四等分寬度) -->
+    <nav class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-900/95 border border-slate-800 mb-3.5 backdrop-blur-md">
+      <button type="button" data-tab="leaderboard" class="tab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-black transition-all whitespace-nowrap text-center bg-slate-800 text-white shadow">
+        排行榜
+      </button>
+      <button type="button" data-tab="matches" class="tab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all whitespace-nowrap text-center">
+        近期對戰記錄
+      </button>
+      <button type="button" data-tab="partners" class="tab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all whitespace-nowrap text-center">
+        搭檔勝率
+      </button>
+      <button type="button" data-tab="history" class="tab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all whitespace-nowrap text-center">
+        歷史戰績
+      </button>
+    </nav>
 
-勝方 WIN +1 勝
-1. 點選勝方 2. 點選勝方
+    <!-- ==================== 分頁 1：排行榜 ==================== -->
+    <section id="tab-leaderboard" class="space-y-2.5">
+      <div class="flex items-center justify-between px-1 text-[11px] text-slate-400">
+        <span class="whitespace-nowrap">點擊圓形頭像可更換大頭貼</span>
+        <span class="whitespace-nowrap">依勝率即時排序</span>
+      </div>
 
-+1 敗 敗方 LOSE
-3. 點選敗方 4. 點選敗方
-比賽錄影連結（YouTube URL，選填） 賽後可於近期對戰一鍵觀看
-▶
-取消 確認儲存戰績
-新增選手
-✕
-選手名字 / 綽號
-初始勝場
-初始敗場
-取消 新增
-選手設定
-✕
-📷 更換此選手的大頭貼
-開季基準戰績微調（不影響近期對戰記錄）
-基準勝場
-基準敗場
-移除選手
-取消 儲存
-🏆 結算本期戰績
-✕
-系統將把目前排行榜名次、搭檔勝率與所有對戰影片連結永久封存至「歷史戰績」（封存後名稱仍可隨時修改）。
-本期歷史戰績名稱
-結算後將目前戰績歸零，開啟新月份
-取消 確認結算封存
-🏆 處理組戰績排名．動態結算
-關閉動畫
-SEASON RANKING RACE
-最終勝率結算衝刺
+      <!-- 選手排行榜列表容器 -->
+      <div id="leaderboard-list" class="space-y-2.5"></div>
 
-FINAL STANDINGS
-處理組榮耀榜單
+      <!-- 排行榜底部：雙打搭檔組合勝率速覽 -->
+      <div class="pt-2.5">
+        <div class="flex items-center justify-between px-1 mb-2">
+          <h2 class="text-xs font-black text-slate-300 flex items-center gap-1.5 whitespace-nowrap">
+            <span>🤝</span>
+            <span>搭檔組合勝率速覽</span>
+          </h2>
+          <button type="button" onclick="switchTab('partners')" class="text-[11px] font-bold text-amber-400 hover:text-amber-300 whitespace-nowrap">
+            完整對陣表 →
+          </button>
+        </div>
+        <div id="leaderboard-partners-quick" class="grid grid-cols-2 gap-2"></div>
+      </div>
+    </section>
 
+    <!-- ==================== 分頁 2：近期對戰記錄 ==================== -->
+    <section id="tab-matches" class="hidden space-y-3">
+      <!-- 頂部：依比賽日期篩選列 -->
+      <div class="glass-card rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-black text-slate-200 flex items-center gap-1.5 whitespace-nowrap">
+            <span>📅</span>
+            <span>比賽日期篩選</span>
+          </span>
+          <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-amber-300 cursor-pointer whitespace-nowrap">
+            <span>指定日曆</span>
+            <input type="date" id="match-filter-calendar" class="bg-transparent text-amber-300 w-[106px] text-[11px] focus:outline-none" />
+          </label>
+        </div>
+        <!-- 橫向日期膠囊列 -->
+        <div id="match-date-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
 
-↻ 重播動畫 完成返回
-🔗 分享戰績網址 & 跨裝置同步
-✕
-方式一：分享最新戰績網址（推薦） 開啟網址即自動同步
-所有最新排名、對戰紀錄與影片連結已直接壓縮編碼進專屬連結中。傳送到 LINE 群組後，任何人用手機或電腦打開網址就會自動載入最新戰績！
-複製網址
-方式二：匯出／匯入完整同步碼（含大頭貼）
-若要連同自訂大頭貼一併轉移到新手機，請複製下方同步碼貼給對方，對方貼上後按「匯入還原」即可。
-📋 複製完整同步碼 📥 貼上並匯入還原
+      <!-- 操作提示列 -->
+      <div class="flex items-center justify-between px-1 text-[11px] text-slate-400 gap-2">
+        <span class="truncate">點擊左側 ▲▼ 或按住 ⋮⋮ 上下調整場次順序</span>
+        <span id="match-date-count-badge" class="font-bold text-amber-400 whitespace-nowrap shrink-0"></span>
+      </div>
+
+      <!-- 當日對戰記錄卡片列表 -->
+      <div id="matches-list" class="space-y-2.5"></div>
+
+      <!-- 近期對戰記錄底部的「搭檔組合勝率表」區塊 -->
+      <div class="pt-2">
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs sm:text-sm font-black text-white flex items-center gap-1.5 whitespace-nowrap">
+              <span>🤝</span>
+              <span>雙打搭檔組合勝率統計</span>
+            </h3>
+            <span class="text-[10px] text-slate-400 whitespace-nowrap">依合拍勝率排序</span>
+          </div>
+          <div id="matches-tab-partners-table" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 3：搭檔勝率 ==================== -->
+    <section id="tab-partners" class="hidden space-y-3">
+      <div class="glass-card rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-3 gap-2">
+          <div class="min-w-0">
+            <h2 class="text-sm font-black text-white whitespace-nowrap">雙打搭檔組合勝率榜</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5 truncate">統計本季已登錄對戰之雙打合拍戰績</p>
+          </div>
+          <span id="partners-recorded-matches-badge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold whitespace-nowrap shrink-0">0 場已統計</span>
+        </div>
+        <div id="partners-full-list" class="space-y-2"></div>
+      </div>
+
+      <!-- 2v2 正面交手組合對陣表 -->
+      <div class="glass-card rounded-2xl p-3.5">
+        <h3 class="text-sm font-black text-white mb-1 whitespace-nowrap">2v2 組合正面交手戰績</h3>
+        <p class="text-[11px] text-slate-400 mb-3">各組雙打陣容直接碰頭的勝負紀錄</p>
+        <div id="partners-h2h-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 4：歷史戰績 ==================== -->
+    <section id="tab-history" class="hidden space-y-3">
+      <div class="flex items-center justify-between px-1 gap-2">
+        <span class="text-[11px] text-slate-400 truncate">點擊鉛筆可改名，展開可看完整場次與影片</span>
+        <span id="history-count-badge" class="text-xs font-bold text-indigo-300 whitespace-nowrap shrink-0">共 0 期</span>
+      </div>
+      <div id="history-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== 網頁最底部：對戰與結算規則備註 ==================== -->
+    <footer class="mt-6 pt-2">
+      <div class="rounded-xl bg-slate-950/85 border border-slate-800/90 px-3.5 py-2.5 backdrop-blur-md">
+        <p class="text-[11px] leading-relaxed text-slate-400">
+          <span class="text-amber-400 font-bold">對戰規則：</span>單局 15 分制；四人輪轉須完成完整一輪（當日 3 種搭檔組合皆對戰過），未滿完整輪次之零星場次不列入戰績計算。
+        </p>
+        <p class="text-[11px] leading-relaxed text-slate-400 mt-1">
+          <span class="text-indigo-400 font-bold">結算規則：</span>以一個月為結算週期；若當月累計對戰輪數（場次）不足，則自動併入下個月合併計算。
+        </p>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- 隱藏的大頭貼檔案選擇器 -->
+  <input type="file" id="avatar-file-input" accept="image/*" class="hidden" />
+
+  <!-- ==================== 彈窗 1：紀錄戰績 / 編輯對戰（含小羽球場示意圖） ==================== -->
+  <div id="modal-match" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/85 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-slate-900 border border-slate-700/90 shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <!-- 視窗標題 -->
+      <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <h3 id="modal-match-title" class="text-base font-black text-white flex items-center gap-2 whitespace-nowrap">
+          <span>🏸</span>
+          <span>紀錄雙打戰績</span>
+        </h3>
+        <button type="button" onclick="closeMatchModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- 視窗可捲動內容 -->
+      <div class="p-4 space-y-3.5 overflow-y-auto">
+        <input type="hidden" id="edit-match-id" value="" />
+
+        <!-- 第一排：比賽日期選擇（預設當天） + 選填比分 -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">比賽日期（可點選日曆）</label>
+            <input type="date" id="match-date-input" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-bold focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">比分（選填，如 15 : 12）</label>
+            <div class="flex items-center gap-1.5">
+              <input type="number" id="match-win-score" min="0" max="99" placeholder="勝" class="w-full px-2 py-2 rounded-xl bg-slate-950 border border-emerald-500/40 text-emerald-300 text-center text-xs font-black tabular-nums focus:outline-none focus:border-emerald-400" />
+              <span class="text-slate-500 font-black">:</span>
+              <input type="number" id="match-loss-score" min="0" max="99" placeholder="敗" class="w-full px-2 py-2 rounded-xl bg-slate-950 border border-rose-500/40 text-rose-300 text-center text-xs font-black tabular-nums focus:outline-none focus:border-rose-400" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 選手快速點選池 -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold text-slate-300">點擊選手依序填入（勝方兩位 → 敗方兩位）</span>
+            <button type="button" onclick="clearCourtSelection()" class="text-[11px] font-bold text-slate-400 hover:text-amber-300 whitespace-nowrap">清空重選</button>
+          </div>
+          <div id="court-player-pool" class="grid grid-cols-4 gap-1.5"></div>
+        </div>
+
+        <!-- 小羽球場示意圖：左綠勝方 vs 中央對調鈕 vs 右紅敗方 -->
+        <div class="relative rounded-2xl border-2 border-slate-700/90 overflow-hidden shadow-inner select-none">
+          <div class="grid grid-cols-2 min-h-[154px] relative">
+            <!-- 左半場：勝方（綠底） -->
+            <div class="bg-gradient-to-br from-emerald-950/95 via-emerald-900/75 to-emerald-950/95 border-r-2 border-dashed border-white/50 p-2.5 pr-5 flex flex-col justify-between relative">
+              <div class="absolute inset-2 border border-emerald-400/25 rounded-lg pointer-events-none"></div>
+              <div class="flex items-center justify-between relative z-10">
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 text-[10px] font-black tracking-wide whitespace-nowrap">勝方 WIN</span>
+                <span class="text-[10px] font-bold text-emerald-300/80 whitespace-nowrap">+1 勝</span>
+              </div>
+              <div class="space-y-2 my-auto py-2 relative z-10">
+                <button type="button" onclick="removeCourtSlot('win', 0)" id="court-slot-win-0" class="w-full h-10 rounded-xl border border-dashed border-emerald-400/50 bg-emerald-950/70 flex items-center justify-center gap-1.5 text-xs font-bold text-emerald-200/70 transition-all whitespace-nowrap">
+                  <span>1. 點選勝方</span>
+                </button>
+                <button type="button" onclick="removeCourtSlot('win', 1)" id="court-slot-win-1" class="w-full h-10 rounded-xl border border-dashed border-emerald-400/50 bg-emerald-950/70 flex items-center justify-center gap-1.5 text-xs font-bold text-emerald-200/70 transition-all whitespace-nowrap">
+                  <span>2. 點選勝方</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 右半場：敗方（紅底） -->
+            <div class="bg-gradient-to-bl from-rose-950/95 via-rose-900/75 to-rose-950/95 p-2.5 pl-5 flex flex-col justify-between relative">
+              <div class="absolute inset-2 border border-rose-400/25 rounded-lg pointer-events-none"></div>
+              <div class="flex items-center justify-between relative z-10">
+                <span class="text-[10px] font-bold text-rose-300/80 whitespace-nowrap">+1 敗</span>
+                <span class="px-2 py-0.5 rounded-md bg-rose-500 text-white text-[10px] font-black tracking-wide whitespace-nowrap">敗方 LOSE</span>
+              </div>
+              <div class="space-y-2 my-auto py-2 relative z-10">
+                <button type="button" onclick="removeCourtSlot('loss', 0)" id="court-slot-loss-0" class="w-full h-10 rounded-xl border border-dashed border-rose-400/50 bg-rose-950/70 flex items-center justify-center gap-1.5 text-xs font-bold text-rose-200/70 transition-all whitespace-nowrap">
+                  <span>3. 點選敗方</span>
+                </button>
+                <button type="button" onclick="removeCourtSlot('loss', 1)" id="court-slot-loss-1" class="w-full h-10 rounded-xl border border-dashed border-rose-400/50 bg-rose-950/70 flex items-center justify-center gap-1.5 text-xs font-bold text-rose-200/70 transition-all whitespace-nowrap">
+                  <span>4. 點選敗方</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 球網中央：左右對調按鍵 -->
+            <button type="button" onclick="swapCourtSides()" title="左右對調勝敗方" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-slate-900 hover:bg-amber-400 text-amber-400 hover:text-slate-950 border-2 border-amber-400 shadow-xl flex items-center justify-center transition-all active:scale-90">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- YouTube 錄影連結輸入欄位 -->
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1 flex items-center justify-between">
+            <span>比賽錄影連結（YouTube URL，選填）</span>
+            <span class="text-[10px] text-slate-500">賽後可於近期對戰一鍵觀看</span>
+          </label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-rose-400 text-xs font-black">▶</span>
+            <input type="url" id="match-video-url" placeholder="貼上 YouTube 影片網址 (https://youtu.be/...)" class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:outline-none focus:border-rose-400" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部送出按鈕 -->
+      <div class="px-4 py-3 border-t border-slate-800 bg-slate-950/70 flex items-center gap-2 shrink-0">
+        <button type="button" onclick="closeMatchModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm whitespace-nowrap">取消</button>
+        <button type="button" id="btn-save-match" onclick="saveMatchFromModal()" class="flex-[2] py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/20 active:scale-95 whitespace-nowrap">
+          確認儲存戰績
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 2：新增選手 ==================== -->
+  <div id="modal-player" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-slate-700 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white">新增選手</h3>
+        <button type="button" onclick="closeModal('modal-player')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">選手名字 / 綽號</label>
+          <input type="text" id="new-player-name" maxlength="8" placeholder="例如：阿明" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-bold focus:outline-none focus:border-amber-400" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">初始勝場</label>
+            <input type="number" id="new-player-wins" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-bold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">初始敗場</label>
+            <input type="number" id="new-player-losses" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-bold tabular-nums" />
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('modal-player')" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-sm">取消</button>
+        <button type="button" onclick="confirmAddPlayer()" class="flex-1 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-sm">新增</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 3：選手設定選單（換頭像 / 調整基準戰績 / 刪除） ==================== -->
+  <div id="modal-player-edit" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-slate-700 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="edit-player-modal-title" class="text-base font-black text-white">選手設定</h3>
+        <button type="button" onclick="closeModal('modal-player-edit')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white">✕</button>
+      </div>
+      <input type="hidden" id="edit-player-id" />
+
+      <button type="button" onclick="triggerAvatarUploadFromEdit()" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold text-sm flex items-center justify-center gap-2">
+        <span>📷</span>
+        <span>更換此選手的大頭貼</span>
+      </button>
+
+      <div class="pt-2 border-t border-slate-800 space-y-2.5">
+        <p class="text-[11px] text-slate-400">開季基準戰績微調（不影響近期對戰記錄）</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">基準勝場</label>
+            <input type="number" id="edit-player-base-wins" min="0" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-bold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">基準敗場</label>
+            <input type="number" id="edit-player-base-losses" min="0" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-bold tabular-nums" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button type="button" id="btn-delete-player" onclick="deletePlayerConfirm()" class="px-3 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold text-xs whitespace-nowrap">移除選手</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('modal-player-edit')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-sm whitespace-nowrap">取消</button>
+          <button type="button" onclick="savePlayerBaseStats()" class="px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-sm whitespace-nowrap">儲存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 4：月度結算封存 ==================== -->
+  <div id="modal-settle" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-amber-500/40 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white flex items-center gap-2">
+          <span>🏆</span>
+          <span>結算本期戰績</span>
+        </h3>
+        <button type="button" onclick="closeModal('modal-settle')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        系統將把目前排行榜名次、搭檔勝率與所有對戰影片連結永久封存至「<strong class="text-amber-300">歷史戰績</strong>」（封存後名稱仍可隨時修改）。
+      </p>
+      <div>
+        <label class="block text-xs font-bold text-slate-400 mb-1">本期歷史戰績名稱</label>
+        <input type="text" id="settle-season-title" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-bold focus:outline-none focus:border-amber-400" />
+      </div>
+      <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-950/80 border border-slate-800 cursor-pointer">
+        <input type="checkbox" id="settle-reset-current" checked class="w-4 h-4 accent-amber-400 rounded" />
+        <span class="text-xs font-bold text-slate-200">結算後將目前戰績歸零，開啟新月份</span>
+      </label>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('modal-settle')" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-sm">取消</button>
+        <button type="button" onclick="confirmSettleSeason()" class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm">確認結算封存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 5：全螢幕排名動態競賽與頒獎台動畫 ==================== -->
+  <div id="modal-animation" class="fixed inset-0 z-[100] hidden flex-col bg-slate-950 text-white overflow-hidden">
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-10"></canvas>
+    <div class="relative z-20 px-4 py-3.5 flex items-center justify-between border-b border-slate-800/80">
+      <div class="flex items-center gap-2">
+        <span class="text-lg">🏆</span>
+        <span class="font-black text-sm sm:text-base text-amber-400 whitespace-nowrap">處理組戰績排名．動態結算</span>
+      </div>
+      <button type="button" onclick="closeAnimationModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 whitespace-nowrap">關閉動畫</button>
+    </div>
+
+    <!-- 階段 A：勝率攀升動態賽跑條 -->
+    <div id="anim-stage-race" class="relative z-20 flex-1 max-w-lg w-full mx-auto px-4 py-6 flex flex-col justify-center">
+      <div class="text-center mb-6">
+        <span class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">SEASON RANKING RACE</span>
+        <h2 class="text-xl sm:text-2xl font-black mt-2">最終勝率結算衝刺</h2>
+      </div>
+      <div id="anim-race-bars" class="space-y-4"></div>
+    </div>
+
+    <!-- 階段 B：前三名榮耀頒獎台 -->
+    <div id="anim-stage-podium" class="relative z-20 hidden flex-1 max-w-lg w-full mx-auto px-4 py-4 flex flex-col justify-between">
+      <div class="text-center pt-2">
+        <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-black tracking-widest">FINAL STANDINGS</span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-1.5 bg-gradient-to-r from-amber-200 via-amber-400 to-orange-400 bg-clip-text text-transparent">處理組榮耀榜單</h2>
+      </div>
+
+      <!-- 頒獎台三柱（2 - 1 - 3 名） -->
+      <div id="anim-podium-pillars" class="grid grid-cols-3 items-end gap-2 sm:gap-4 pt-8 pb-2"></div>
+
+      <!-- 其餘名次列 -->
+      <div id="anim-podium-others" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+
+      <div class="pb-3 pt-2 flex justify-center gap-3">
+        <button type="button" onclick="startRankingAnimation()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 whitespace-nowrap">↻ 重播動畫</button>
+        <button type="button" onclick="closeAnimationModal()" class="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black whitespace-nowrap">完成返回</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗 6：分享最新戰績網址 & 匯出/匯入同步碼 ==================== -->
+  <div id="modal-share" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/85 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-slate-900 border border-slate-700 shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <h3 class="text-base font-black text-white flex items-center gap-2 whitespace-nowrap">
+          <span>🔗</span>
+          <span>分享戰績網址 & 跨裝置同步</span>
+        </h3>
+        <button type="button" onclick="closeModal('modal-share')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <div class="p-4 space-y-4 overflow-y-auto">
+        <!-- 區塊 1：網址即時同步 (URL Hash Sync) -->
+        <div class="rounded-2xl bg-slate-950/90 border border-sky-500/35 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-sky-300">方式一：分享最新戰績網址（推薦）</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 font-bold whitespace-nowrap">開啟網址即自動同步</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            所有最新排名、對戰紀錄與影片連結已直接壓縮編碼進專屬連結中。傳送到 LINE 群組後，任何人用手機或電腦打開網址就會自動載入最新戰績！
+          </p>
+          <div class="flex items-center gap-1.5">
+            <input type="text" id="share-live-url-input" readonly class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-[11px] font-mono focus:outline-none" />
+            <button type="button" onclick="copyShareLiveUrl()" class="px-3.5 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-xs whitespace-nowrap shrink-0 active:scale-95">
+              複製網址
+            </button>
+          </div>
+        </div>
+
+        <!-- 區塊 2：匯出 / 匯入同步碼 (包含大頭貼完整資料) -->
+        <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-amber-300">方式二：匯出／匯入完整同步碼（含大頭貼）</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            若要連同自訂大頭貼一併轉移到新手機，請複製下方同步碼貼給對方，對方貼上後按「匯入還原」即可。
+          </p>
+          <textarea id="sync-code-textarea" rows="3" placeholder="在此貼上同步碼進行還原，或點擊下方產生同步碼..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-[11px] font-mono focus:outline-none focus:border-amber-400"></textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="exportAndCopySyncCode()" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold text-xs whitespace-nowrap active:scale-95">
+              📋 複製完整同步碼
+            </button>
+            <button type="button" onclick="importFromSyncCode()" class="py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs whitespace-nowrap active:scale-95">
+              📥 貼上並匯入還原
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 1. 純本機零延遲儲存 + URL Hash 即時壓縮同步引擎 ====================
+    const STORAGE_KEY = 'badminton_chulizu_tracker_v8';
+    const AVATAR_GRADIENTS = [
+      'from-emerald-500 to-teal-700',
+      'from-blue-500 to-indigo-700',
+      'from-amber-500 to-orange-700',
+      'from-purple-500 to-pink-700',
+      'from-cyan-500 to-sky-700',
+      'from-rose-500 to-red-700'
+    ];
+
+    function getTodayDateString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getDefaultState() {
+      return {
+        players: [
+          { id: 'p_jie', name: '杰', baseWins: 11, baseLosses: 9, avatar: '', colorIdx: 0 },
+          { id: 'p_xu',  name: '旭', baseWins: 11, baseLosses: 9, avatar: '', colorIdx: 1 },
+          { id: 'p_jun', name: '俊', baseWins: 8,  baseLosses: 12, avatar: '', colorIdx: 2 },
+          { id: 'p_wei', name: '維', baseWins: 10, baseLosses: 10, avatar: '', colorIdx: 3 }
+        ],
+        matches: [],
+        history: [],
+        updatedAt: Date.now()
+      };
+    }
+
+    // UTF-8 安全的 Base64URL 編解碼（供 URL Hash 分享同步使用）
+    function encodeStateToHashPayload(stateObj) {
+      // 分享網址時剝離過大的 Base64 大頭貼，確保網址精簡可在 LINE / Safari 順暢開啟
+      const compactState = {
+        v: 8,
+        t: stateObj.updatedAt || Date.now(),
+        p: (stateObj.players || []).map(p => ({
+          id: p.id,
+          n: p.name,
+          w: Number(p.baseWins) || 0,
+          l: Number(p.baseLosses) || 0,
+          c: p.colorIdx || 0
+        })),
+        m: (stateObj.matches || []).map(m => ({
+          id: m.id,
+          d: m.date,
+          w: m.winners,
+          l: m.losers,
+          ws: m.winScore ?? '',
+          ls: m.lossScore ?? '',
+          u: m.videoUrl || ''
+        })),
+        h: (stateObj.history || []).map(h => ({
+          id: h.id,
+          ti: h.title,
+          sd: h.settledDate,
+          r: (h.rankings || []).map(r => ({
+            n: r.name,
+            c: r.colorIdx || 0,
+            w: r.wins,
+            l: r.losses,
+            wr: Number(r.winRate || 0).toFixed(2)
+          })),
+          m: h.matches || [],
+          ps: h.partnerStats || []
+        }))
+      };
+      const jsonStr = JSON.stringify(compactState);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeStateFromHashPayload(encoded, existingPlayers = []) {
+      try {
+        let b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        const jsonStr = new TextDecoder().decode(bytes);
+        const data = JSON.parse(jsonStr);
+        if (!data || !Array.isArray(data.p)) return null;
+
+        const avatarLookup = {};
+        existingPlayers.forEach(ep => {
+          if (ep.avatar) avatarLookup[ep.id] = ep.avatar;
+        });
+
+        return {
+          updatedAt: Number(data.t) || Date.now(),
+          players: data.p.map((p, idx) => ({
+            id: p.id,
+            name: p.n,
+            baseWins: Number(p.w) || 0,
+            baseLosses: Number(p.l) || 0,
+            avatar: avatarLookup[p.id] || '',
+            colorIdx: typeof p.c === 'number' ? p.c : idx % AVATAR_GRADIENTS.length
+          })),
+          matches: Array.isArray(data.m) ? data.m.map(m => ({
+            id: m.id,
+            date: m.d,
+            winners: m.w || [],
+            losers: m.l || [],
+            winScore: m.ws ?? '',
+            lossScore: m.ls ?? '',
+            videoUrl: m.u || ''
+          })) : [],
+          history: Array.isArray(data.h) ? data.h.map(h => ({
+            id: h.id,
+            title: h.ti,
+            settledDate: h.sd,
+            rankings: (h.r || []).map((r, i) => ({
+              name: r.n,
+              avatar: '',
+              colorIdx: typeof r.c === 'number' ? r.c : i % AVATAR_GRADIENTS.length,
+              wins: Number(r.w) || 0,
+              losses: Number(r.l) || 0,
+              winRate: Number(r.wr) || 0
+            })),
+            matches: h.m || [],
+            partnerStats: h.ps || []
+          })) : []
+        };
+      } catch (e) {
+        console.warn('解析分享網址資料失敗', e);
+        return null;
+      }
+    }
+
+    function loadInitialState() {
+      let localState = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('badminton_group_tracker_v7_chulizu-badminton-main')
+          || localStorage.getItem('badminton_group_tracker_v6');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.players) && parsed.players.length > 0) {
+            localState = {
+              players: parsed.players,
+              matches: Array.isArray(parsed.matches) ? parsed.matches : [],
+              history: Array.isArray(parsed.history) ? parsed.history : [],
+              updatedAt: Number(parsed.updatedAt) || 0
+            };
+          }
+        }
+      } catch (e) {
+        console.warn('讀取本機資料失敗', e);
+      }
+
+      // 檢查網址是否帶有 #data=... 分享狀態
+      const hash = window.location.hash || '';
+      if (hash.startsWith('#data=')) {
+        const payload = hash.slice(6);
+        const imported = decodeStateFromHashPayload(payload, localState ? localState.players : []);
+        if (imported) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+          } catch (_) {}
+          // 清除網址列冗長 hash，保持網址列乾淨
+          try {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          } catch (_) {}
+          setTimeout(() => showToast('已自動匯入分享連結的最新戰績！'), 250);
+          return imported;
+        }
+      }
+
+      return localState || getDefaultState();
+    }
+
+    let appState = loadInitialState();
+    let activeTab = 'leaderboard';
+    let selectedMatchDate = '';
+    let courtSelection = { win: [], loss: [] };
+    let avatarTargetPlayerId = null;
+    let lastMovedMatchId = null;
+
+    function saveState() {
+      appState.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('儲存空間已滿，建議減少大頭貼尺寸', 'error');
+      }
+    }
+
+    // ==================== 2. 戰績、連勝／連敗與搭檔勝率核心計算引擎 ====================
+    function calculateStatsFromDataset(playersList, matchesList) {
+      const statsMap = {};
+      playersList.forEach((p, idx) => {
+        statsMap[p.id] = {
+          ...p,
+          colorIdx: typeof p.colorIdx === 'number' ? p.colorIdx : idx % AVATAR_GRADIENTS.length,
+          wins: Number(p.baseWins) || 0,
+          losses: Number(p.baseLosses) || 0,
+          total: 0,
+          winRate: 0,
+          currentStreakType: null,
+          currentStreakCount: 0,
+          maxWinStreak: 0,
+          maxLossStreak: 0
+        };
+      });
+
+      matchesList.forEach(m => {
+        const winners = Array.isArray(m.winners) ? m.winners : [];
+        const losers = Array.isArray(m.losers) ? m.losers : [];
+
+        winners.forEach(pid => {
+          const s = statsMap[pid];
+          if (!s) return;
+          s.wins += 1;
+          if (s.currentStreakType === 'W') {
+            s.currentStreakCount += 1;
+          } else {
+            s.currentStreakType = 'W';
+            s.currentStreakCount = 1;
+          }
+          if (s.currentStreakCount > s.maxWinStreak) {
+            s.maxWinStreak = s.currentStreakCount;
+          }
+        });
+
+        losers.forEach(pid => {
+          const s = statsMap[pid];
+          if (!s) return;
+          s.losses += 1;
+          if (s.currentStreakType === 'L') {
+            s.currentStreakCount += 1;
+          } else {
+            s.currentStreakType = 'L';
+            s.currentStreakCount = 1;
+          }
+          if (s.currentStreakCount > s.maxLossStreak) {
+            s.maxLossStreak = s.currentStreakCount;
+          }
+        });
+      });
+
+      const rankedPlayers = Object.values(statsMap).map(s => {
+        s.total = s.wins + s.losses;
+        s.winRate = s.total > 0 ? (s.wins / s.total) * 100 : 0;
+        return s;
+      });
+
+      rankedPlayers.sort((a, b) => {
+        if (Math.abs(b.winRate - a.winRate) > 0.0001) return b.winRate - a.winRate;
+        if (b.wins !== a.wins) return b.wins - a.wins;
+        return b.total - a.total;
+      });
+
+      return { rankedPlayers, statsMap };
+    }
+
+    function calculatePartnerStats(playersList, matchesList) {
+      const pairMap = {};
+      const h2hMap = {};
+
+      for (let i = 0; i < playersList.length; i++) {
+        for (let j = i + 1; j < playersList.length; j++) {
+          const ids = [playersList[i].id, playersList[j].id].sort();
+          const key = ids.join('__');
+          pairMap[key] = {
+            key,
+            ids,
+            wins: 0,
+            losses: 0,
+            total: 0,
+            winRate: 0,
+            recent: []
+          };
+        }
+      }
+
+      matchesList.forEach(m => {
+        if (Array.isArray(m.winners) && m.winners.length === 2) {
+          const wIds = [...m.winners].sort();
+          const wKey = wIds.join('__');
+          if (!pairMap[wKey]) {
+            pairMap[wKey] = { key: wKey, ids: wIds, wins: 0, losses: 0, total: 0, winRate: 0, recent: [] };
+          }
+          pairMap[wKey].wins += 1;
+          pairMap[wKey].recent.push('W');
+        }
+        if (Array.isArray(m.losers) && m.losers.length === 2) {
+          const lIds = [...m.losers].sort();
+          const lKey = lIds.join('__');
+          if (!pairMap[lKey]) {
+            pairMap[lKey] = { key: lKey, ids: lIds, wins: 0, losses: 0, total: 0, winRate: 0, recent: [] };
+          }
+          pairMap[lKey].losses += 1;
+          pairMap[lKey].recent.push('L');
+        }
+
+        if (Array.isArray(m.winners) && m.winners.length === 2 && Array.isArray(m.losers) && m.losers.length === 2) {
+          const sideA = [...m.winners].sort().join('__');
+          const sideB = [...m.losers].sort().join('__');
+          const matchupKey = [sideA, sideB].sort().join('__VS__');
+          if (!h2hMap[matchupKey]) {
+            const orderedSides = [sideA, sideB].sort();
+            h2hMap[matchupKey] = {
+              sideA: orderedSides[0].split('__'),
+              sideB: orderedSides[1].split('__'),
+              winsA: 0,
+              winsB: 0,
+              total: 0
+            };
+          }
+          const rec = h2hMap[matchupKey];
+          rec.total += 1;
+          if (rec.sideA.join('__') === sideA) {
+            rec.winsA += 1;
+          } else {
+            rec.winsB += 1;
+          }
+        }
+      });
+
+      const pairs = Object.values(pairMap).map(p => {
+        p.total = p.wins + p.losses;
+        p.winRate = p.total > 0 ? (p.wins / p.total) * 100 : 0;
+        return p;
+      });
+
+      pairs.sort((a, b) => {
+        if (a.total === 0 && b.total > 0) return 1;
+        if (b.total === 0 && a.total > 0) return -1;
+        if (Math.abs(b.winRate - a.winRate) > 0.0001) return b.winRate - a.winRate;
+        if (b.wins !== a.wins) return b.wins - a.wins;
+        return b.total - a.total;
+      });
+
+      const h2hList = Object.values(h2hMap).sort((a, b) => b.total - a.total);
+      return { pairs, h2hList };
+    }
+
+    // ==================== 3. UI 渲染輔助工具 ====================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAvatarHtml(player, sizeClass = 'w-10 h-10 text-sm') {
+      const grad = AVATAR_GRADIENTS[(player?.colorIdx || 0) % AVATAR_GRADIENTS.length];
+      const initial = (player?.name || '?').slice(0, 1);
+      if (player && player.avatar) {
+        return `<img src="${player.avatar}" alt="${escapeHtml(player.name)}" class="${sizeClass} rounded-full object-cover border border-white/20 shrink-0" />`;
+      }
+      return `<div class="${sizeClass} rounded-full bg-gradient-to-br ${grad} flex items-center justify-center font-black text-white border border-white/15 shrink-0">${escapeHtml(initial)}</div>`;
+    }
+
+    function formatDisplayDate(dateStr) {
+      if (!dateStr) return '未指定日期';
+      const today = getTodayDateString();
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      const label = `${Number(parts[1])}/${Number(parts[2])}`;
+      return dateStr === today ? `${label} (今天)` : label;
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const bg = type === 'error'
+        ? 'bg-rose-950/95 border-rose-500/60 text-rose-200'
+        : 'bg-slate-900/95 border-amber-400/50 text-amber-200';
+      el.className = `px-4 py-2.5 rounded-2xl border ${bg} shadow-2xl text-xs font-bold text-center backdrop-blur-md transition-all duration-300 opacity-0 -translate-y-2`;
+      el.textContent = msg;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('opacity-0', '-translate-y-2');
+      });
+      setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    // ==================== 4. 整體畫面渲染主流程 ====================
+    function renderAll() {
+      const { rankedPlayers, statsMap } = calculateStatsFromDataset(appState.players, appState.matches);
+      const { pairs, h2hList } = calculatePartnerStats(appState.players, appState.matches);
+
+      renderSummaryDashboard(rankedPlayers);
+      renderLeaderboard(rankedPlayers, pairs, statsMap);
+      renderMatchesTab(statsMap, pairs);
+      renderPartnersTab(pairs, h2hList, statsMap);
+      renderHistoryTab();
+    }
+
+    function renderSummaryDashboard(rankedPlayers) {
+      const totals = rankedPlayers.map(p => p.total);
+      const maxTotal = totals.length ? Math.max(...totals) : 0;
+      const minTotal = totals.length ? Math.min(...totals) : 0;
+      document.getElementById('stat-total-matches').textContent = maxTotal;
+      const noteEl = document.getElementById('stat-matches-note');
+      if (maxTotal === minTotal) {
+        noteEl.textContent = '全員場次同步';
+        noteEl.className = 'text-[10px] text-emerald-400/90 mt-1 truncate whitespace-nowrap';
+      } else {
+        noteEl.textContent = `場次區間 ${minTotal}~${maxTotal}`;
+        noteEl.className = 'text-[10px] text-amber-400/90 mt-1 truncate whitespace-nowrap';
+      }
+
+      const maxWin = rankedPlayers.length ? Math.max(...rankedPlayers.map(p => p.maxWinStreak)) : 0;
+      const winEl = document.getElementById('stat-max-win-streak');
+      const winHoldersEl = document.getElementById('stat-max-win-holders');
+      if (maxWin > 0) {
+        const holders = rankedPlayers.filter(p => p.maxWinStreak === maxWin).map(p => p.name);
+        winEl.textContent = maxWin;
+        winHoldersEl.textContent = holders.join('、');
+      } else {
+        winEl.textContent = '-';
+        winHoldersEl.textContent = '尚無連勝紀錄';
+      }
+
+      const maxLoss = rankedPlayers.length ? Math.max(...rankedPlayers.map(p => p.maxLossStreak)) : 0;
+      const lossEl = document.getElementById('stat-max-loss-streak');
+      const lossHoldersEl = document.getElementById('stat-max-loss-holders');
+      if (maxLoss > 0) {
+        const holders = rankedPlayers.filter(p => p.maxLossStreak === maxLoss).map(p => p.name);
+        lossEl.textContent = maxLoss;
+        lossHoldersEl.textContent = holders.join('、');
+      } else {
+        lossEl.textContent = '-';
+        lossHoldersEl.textContent = '尚無連敗紀錄';
+      }
+    }
+
+    function renderLeaderboard(rankedPlayers, pairs, statsMap) {
+      const container = document.getElementById('leaderboard-list');
+      container.innerHTML = rankedPlayers.map((p, index) => {
+        const rank = index + 1;
+        let rankBadge = `<div class="w-7 h-7 rounded-xl bg-slate-800 text-slate-300 font-black text-xs flex items-center justify-center shrink-0 tabular-nums">${rank}</div>`;
+        let cardBorder = 'border-slate-800/90';
+
+        if (rank === 1) {
+          rankBadge = `<div class="w-7 h-7 rounded-xl bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 font-black text-xs flex items-center justify-center shadow shadow-amber-500/30 shrink-0">1</div>`;
+          cardBorder = 'border-amber-500/45 bg-gradient-to-r from-amber-500/10 via-slate-900/85 to-slate-900/85';
+        } else if (rank === 2) {
+          rankBadge = `<div class="w-7 h-7 rounded-xl bg-gradient-to-br from-slate-200 to-slate-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">2</div>`;
+          cardBorder = 'border-slate-500/40';
+        } else if (rank === 3) {
+          rankBadge = `<div class="w-7 h-7 rounded-xl bg-gradient-to-br from-orange-400 to-amber-700 text-white font-black text-xs flex items-center justify-center shrink-0">3</div>`;
+          cardBorder = 'border-orange-500/35';
+        }
+
+        let streakBadge = '';
+        if (p.currentStreakType === 'W' && p.currentStreakCount >= 2) {
+          streakBadge = `<span class="px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-black whitespace-nowrap">🔥${p.currentStreakCount}連勝</span>`;
+        } else if (p.currentStreakType === 'L' && p.currentStreakCount >= 2) {
+          streakBadge = `<span class="px-1.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-black whitespace-nowrap">❄️${p.currentStreakCount}連敗</span>`;
+        }
+
+        const winRateStr = p.winRate.toFixed(1);
+
+        return `
+          <div class="glass-card ${cardBorder} rounded-2xl px-3 py-3 flex items-center justify-between gap-2 transition-all">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${rankBadge}
+              <button type="button" onclick="openAvatarPicker('${p.id}')" title="點擊更換 ${escapeHtml(p.name)} 的大頭貼" class="relative group shrink-0">
+                ${renderAvatarHtml(p, 'w-11 h-11 text-base')}
+                <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-slate-900 border border-slate-600 text-[9px] flex items-center justify-center text-slate-300 group-hover:border-amber-400 group-hover:text-amber-300">📷</span>
+              </button>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-base font-black text-white truncate whitespace-nowrap">${escapeHtml(p.name)}</span>
+                  ${streakBadge}
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-400 mt-0.5 tabular-nums whitespace-nowrap">
+                  <span><strong class="text-emerald-400 font-extrabold">${p.wins}</strong> 勝</span>
+                  <span><strong class="text-rose-400 font-extrabold">${p.losses}</strong> 敗</span>
+                  <span class="text-slate-500">· ${p.total} 場</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <div class="text-lg font-black text-white tabular-nums leading-none whitespace-nowrap">
+                  ${winRateStr}<span class="text-xs font-bold text-slate-400 ml-0.5">%</span>
+                </div>
+                <div class="w-16 h-1.5 rounded-full bg-slate-800 overflow-hidden mt-1.5 ml-auto">
+                  <div class="h-full rounded-full ${rank === 1 ? 'bg-amber-400' : 'bg-emerald-400'}" style="width: ${Math.min(100, Math.max(0, p.winRate))}%"></div>
+                </div>
+              </div>
+              <button type="button" onclick="openPlayerEditModal('${p.id}')" aria-label="選手設定" class="w-8 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 7a2 2 0 110-4 2 2 0 010 4zm0 7a2 2 0 110-4 2 2 0 010 4zm0 7a2 2 0 110-4 2 2 0 010 4z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const quickEl = document.getElementById('leaderboard-partners-quick');
+      quickEl.innerHTML = pairs.map(pair => {
+        const p1 = statsMap[pair.ids[0]] || { name: '?', colorIdx: 0 };
+        const p2 = statsMap[pair.ids[1]] || { name: '?', colorIdx: 1 };
+        const rateText = pair.total > 0 ? `${pair.winRate.toFixed(0)}%` : '-';
+        return `
+          <div class="glass-card rounded-xl px-2.5 py-2 flex items-center justify-between gap-1 min-w-0">
+            <div class="flex items-center gap-1 min-w-0">
+              <div class="flex -space-x-1.5 shrink-0">
+                ${renderAvatarHtml(p1, 'w-5 h-5 text-[10px]')}
+                ${renderAvatarHtml(p2, 'w-5 h-5 text-[10px]')}
+              </div>
+              <span class="text-xs font-bold text-slate-200 truncate whitespace-nowrap">${escapeHtml(p1.name)}+${escapeHtml(p2.name)}</span>
+            </div>
+            <div class="text-right shrink-0 tabular-nums whitespace-nowrap">
+              <span class="text-xs font-black ${pair.total > 0 && pair.winRate >= 50 ? 'text-amber-300' : 'text-slate-300'}">${rateText}</span>
+              <span class="text-[10px] text-slate-500 ml-0.5">(${pair.wins}勝${pair.losses}敗)</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== 5. 近期對戰記錄：分日篩選 + 大尺寸觸控上下排序動畫 ====================
+    function getAvailableMatchDates() {
+      const dateSet = new Set();
+      appState.matches.forEach(m => {
+        if (m.date) dateSet.add(m.date);
+      });
+      return Array.from(dateSet).sort((a, b) => b.localeCompare(a));
+    }
+
+    function renderMatchesTab(statsMap, pairs) {
+      const availableDates = getAvailableMatchDates();
+      if (availableDates.length > 0) {
+        if (!selectedMatchDate || !availableDates.includes(selectedMatchDate)) {
+          selectedMatchDate = availableDates[0];
+        }
+      } else {
+        selectedMatchDate = '';
+      }
+
+      const calInput = document.getElementById('match-filter-calendar');
+      calInput.value = selectedMatchDate || getTodayDateString();
+
+      const pillsEl = document.getElementById('match-date-pills');
+      if (availableDates.length === 0) {
+        pillsEl.innerHTML = `<span class="text-xs text-slate-500 py-1">尚無已登錄的對戰日期</span>`;
+      } else {
+        pillsEl.innerHTML = availableDates.map(d => {
+          const isActive = d === selectedMatchDate;
+          const count = appState.matches.filter(m => m.date === d).length;
+          return `
+            <button type="button" onclick="selectMatchDateFilter('${d}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 ${isActive ? 'bg-amber-400 text-slate-950 font-black shadow' : 'bg-slate-800/90 text-slate-300 hover:bg-slate-700'}">
+              ${formatDisplayDate(d)} <span class="opacity-75">(${count})</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const dayMatches = [];
+      appState.matches.forEach((m, globalIdx) => {
+        if (!selectedMatchDate || m.date === selectedMatchDate) {
+          dayMatches.push({ match: m, globalIdx });
+        }
+      });
+
+      document.getElementById('match-date-count-badge').textContent = selectedMatchDate
+        ? `${formatDisplayDate(selectedMatchDate)} · 共 ${dayMatches.length} 場`
+        : '共 0 場';
+
+      const listEl = document.getElementById('matches-list');
+      if (dayMatches.length === 0) {
+        listEl.innerHTML = `
+          <div class="glass-card rounded-2xl p-6 text-center space-y-2">
+            <div class="text-2xl">🏸</div>
+            <p class="text-sm font-bold text-slate-300">此日期尚無對戰明細</p>
+            <p class="text-xs text-slate-400">開季基準戰績（前 20 場）已累計於排行榜中，點擊右上角「紀錄戰績」即可登錄新場次。</p>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = dayMatches.map(({ match, globalIdx }, dayIdx) => {
+          const w1 = statsMap[match.winners[0]] || { name: '?', colorIdx: 0 };
+          const w2 = statsMap[match.winners[1]] || { name: '?', colorIdx: 1 };
+          const l1 = statsMap[match.losers[0]] || { name: '?', colorIdx: 2 };
+          const l2 = statsMap[match.losers[1]] || { name: '?', colorIdx: 3 };
+
+          const isFirst = dayIdx === 0;
+          const isLast = dayIdx === dayMatches.length - 1;
+          const isJustMoved = match.id === lastMovedMatchId;
+
+          const hasScore = match.winScore !== '' && match.winScore !== null && match.winScore !== undefined &&
+                           match.lossScore !== '' && match.lossScore !== null && match.lossScore !== undefined;
+          const scoreBadge = hasScore
+            ? `<span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-[11px] font-black text-amber-300 tabular-nums whitespace-nowrap">${match.winScore} : ${match.lossScore}</span>`
+            : '';
+
+          const videoBtn = match.videoUrl
+            ? `<a href="${escapeHtml(match.videoUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-black flex items-center gap-1 shadow shadow-rose-600/20 whitespace-nowrap shrink-0">
+                 <span>▶</span><span>觀看影片</span>
+               </a>`
+            : `<button type="button" onclick="openEditMatchModal('${match.id}', true)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] font-bold whitespace-nowrap shrink-0">
+                 + 補上影片
+               </button>`;
+
+          return `
+            <div data-match-id="${match.id}" data-global-idx="${globalIdx}" class="match-card glass-card ${isJustMoved ? 'just-moved' : ''} rounded-2xl p-2 flex items-stretch gap-2">
+              <!-- 左側大尺寸觸控排序操作列：上移(44x36) / 拖曳把手(44x44) / 下移(44x36) -->
+              <div class="w-11 shrink-0 flex flex-col items-center justify-between gap-1 select-none">
+                <button type="button" onclick="moveMatchInDay(${dayIdx}, -1)" ${isFirst ? 'disabled' : ''} aria-label="上移一場" class="w-11 h-9 rounded-xl bg-slate-800/95 hover:bg-slate-700 disabled:opacity-25 disabled:pointer-events-none border border-slate-700/80 text-slate-200 flex items-center justify-center active:scale-90 transition-all">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+                  </svg>
+                </button>
+
+                <div class="drag-handle w-11 h-11 rounded-xl bg-slate-800/80 hover:bg-amber-500/20 border border-slate-700/90 hover:border-amber-400/60 text-slate-400 hover:text-amber-300 flex items-center justify-center cursor-grab active:cursor-grabbing" title="按住上下拖曳調整順序">
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M9 5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm0 7a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm0 7a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm9-14a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm0 7a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm0 7a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+                  </svg>
+                </div>
+
+                <button type="button" onclick="moveMatchInDay(${dayIdx}, 1)" ${isLast ? 'disabled' : ''} aria-label="下移一場" class="w-11 h-9 rounded-xl bg-slate-800/95 hover:bg-slate-700 disabled:opacity-25 disabled:pointer-events-none border border-slate-700/80 text-slate-200 flex items-center justify-center active:scale-90 transition-all">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- 右側對戰核心資訊（手機單行防換行排版） -->
+              <div class="flex-1 min-w-0 flex flex-col justify-between py-0.5 gap-2">
+                <div class="flex items-center justify-between gap-1.5">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px] font-black tabular-nums whitespace-nowrap">第 ${dayIdx + 1} 場</span>
+                    ${scoreBadge}
+                    <span class="drag-status-badge hidden px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black whitespace-nowrap">↕ 拖曳中</span>
+                  </div>
+                  ${videoBtn}
+                </div>
+
+                <!-- 勝方(左綠框) VS 敗方(右紅框) 單行並排不折行 -->
+                <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1">
+                  <div class="px-1.5 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-500/35 flex items-center justify-center gap-1 min-w-0">
+                    <span class="text-[10px] font-black text-emerald-400 shrink-0 whitespace-nowrap">勝</span>
+                    <span class="text-xs font-black text-emerald-100 truncate whitespace-nowrap">${escapeHtml(w1.name)}</span>
+                    <span class="text-emerald-500/70 text-[10px] font-bold shrink-0">+</span>
+                    <span class="text-xs font-black text-emerald-100 truncate whitespace-nowrap">${escapeHtml(w2.name)}</span>
+                  </div>
+
+                  <span class="text-[10px] font-black text-slate-500 whitespace-nowrap">VS</span>
+
+                  <div class="px-1.5 py-1.5 rounded-xl bg-rose-950/75 border border-rose-500/35 flex items-center justify-center gap-1 min-w-0">
+                    <span class="text-[10px] font-black text-rose-400 shrink-0 whitespace-nowrap">敗</span>
+                    <span class="text-xs font-bold text-rose-100 truncate whitespace-nowrap">${escapeHtml(l1.name)}</span>
+                    <span class="text-rose-500/70 text-[10px] font-bold shrink-0">+</span>
+                    <span class="text-xs font-bold text-rose-100 truncate whitespace-nowrap">${escapeHtml(l2.name)}</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 text-[11px]">
+                  <button type="button" onclick="openEditMatchModal('${match.id}', false)" class="text-slate-400 hover:text-amber-300 font-bold whitespace-nowrap">編輯紀錄</button>
+                  <button type="button" onclick="deleteMatch('${match.id}')" class="text-slate-500 hover:text-rose-400 font-bold whitespace-nowrap">刪除</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        bindMatchDragHandlers();
+      }
+
+      const partnersTableEl = document.getElementById('matches-tab-partners-table');
+      partnersTableEl.innerHTML = renderPartnerRowsHtml(pairs, statsMap);
+    }
+
+    function selectMatchDateFilter(dateStr) {
+      selectedMatchDate = dateStr;
+      lastMovedMatchId = null;
+      renderAll();
+    }
+
+    // ==================== 6. FLIP 位移動畫與觸控上下拖曳排序 ====================
+    function moveMatchInDay(dayIdx, direction) {
+      const dayMatches = [];
+      appState.matches.forEach((m, globalIdx) => {
+        if (!selectedMatchDate || m.date === selectedMatchDate) {
+          dayMatches.push({ match: m, globalIdx });
+        }
+      });
+
+      const targetDayIdx = dayIdx + direction;
+      if (targetDayIdx < 0 || targetDayIdx >= dayMatches.length) return;
+
+      const idxA = dayMatches[dayIdx].globalIdx;
+      const idxB = dayMatches[targetDayIdx].globalIdx;
+      const movingId = dayMatches[dayIdx].match.id;
+
+      const beforeRects = {};
+      document.querySelectorAll('#matches-list .match-card').forEach(card => {
+        beforeRects[card.dataset.matchId] = card.getBoundingClientRect().top;
+      });
+
+      const temp = appState.matches[idxA];
+      appState.matches[idxA] = appState.matches[idxB];
+      appState.matches[idxB] = temp;
+      lastMovedMatchId = movingId;
+      saveState();
+      renderAll();
+
+      requestAnimationFrame(() => {
+        document.querySelectorAll('#matches-list .match-card').forEach(card => {
+          const id = card.dataset.matchId;
+          const oldTop = beforeRects[id];
+          if (typeof oldTop === 'number') {
+            const newTop = card.getBoundingClientRect().top;
+            const deltaY = oldTop - newTop;
+            if (Math.abs(deltaY) > 1) {
+              card.style.transition = 'none';
+              card.style.transform = `translateY(${deltaY}px)`;
+              requestAnimationFrame(() => {
+                card.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+                card.style.transform = '';
+              });
+            }
+          }
+        });
+      });
+
+      setTimeout(() => {
+        if (lastMovedMatchId === movingId) {
+          lastMovedMatchId = null;
+          const movedCard = document.querySelector(`#matches-list .match-card[data-match-id="${movingId}"]`);
+          if (movedCard) movedCard.classList.remove('just-moved');
+        }
+      }, 1100);
+    }
+
+    function bindMatchDragHandlers() {
+      const container = document.getElementById('matches-list');
+      if (!container) return;
+
+      container.querySelectorAll('.drag-handle').forEach(handle => {
+        handle.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const card = handle.closest('.match-card');
+          if (!card) return;
+
+          const allCards = Array.from(container.querySelectorAll('.match-card'));
+          if (allCards.length < 2) return;
+
+          const startY = e.clientY;
+          const startIdx = allCards.indexOf(card);
+          const cardRect = card.getBoundingClientRect();
+          const slotHeight = cardRect.height + 10;
+          let currentTargetIdx = startIdx;
+
+          card.classList.add('is-dragging');
+          const badge = card.querySelector('.drag-status-badge');
+          if (badge) badge.classList.remove('hidden');
+
+          allCards.forEach(c => {
+            if (c !== card) c.classList.add('is-other-dimmed');
+          });
+
+          try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+
+          const onPointerMove = (moveEvt) => {
+            const dy = moveEvt.clientY - startY;
+            card.style.transform = `translateY(${dy}px) scale(1.03)`;
+
+            const offsetSlots = Math.round(dy / slotHeight);
+            const nextIdx = Math.max(0, Math.min(allCards.length - 1, startIdx + offsetSlots));
+
+            if (nextIdx !== currentTargetIdx) {
+              currentTargetIdx = nextIdx;
+              allCards.forEach((other, idx) => {
+                if (other === card) return;
+                if (startIdx < currentTargetIdx && idx > startIdx && idx <= currentTargetIdx) {
+                  other.style.transform = `translateY(-${slotHeight}px)`;
+                } else if (startIdx > currentTargetIdx && idx >= currentTargetIdx && idx < startIdx) {
+                  other.style.transform = `translateY(${slotHeight}px)`;
+                } else {
+                  other.style.transform = '';
+                }
+              });
+            }
+          };
+
+          const onPointerUp = () => {
+            handle.removeEventListener('pointermove', onPointerMove);
+            handle.removeEventListener('pointerup', onPointerUp);
+            handle.removeEventListener('pointercancel', onPointerUp);
+
+            card.classList.remove('is-dragging');
+            if (badge) badge.classList.add('hidden');
+            allCards.forEach(c => {
+              c.classList.remove('is-other-dimmed');
+              c.style.transform = '';
+            });
+
+            if (currentTargetIdx !== startIdx) {
+              const globalIndices = allCards.map(c => Number(c.dataset.globalIdx));
+              const dayItems = globalIndices.map(gi => appState.matches[gi]);
+              const [movedItem] = dayItems.splice(startIdx, 1);
+              dayItems.splice(currentTargetIdx, 0, movedItem);
+
+              globalIndices.forEach((gi, i) => {
+                appState.matches[gi] = dayItems[i];
+              });
+
+              lastMovedMatchId = movedItem.id;
+              saveState();
+              renderAll();
+              showToast('已更新場次順序並重算連勝／連敗');
+            }
+          };
+
+          handle.addEventListener('pointermove', onPointerMove);
+          handle.addEventListener('pointerup', onPointerUp);
+          handle.addEventListener('pointercancel', onPointerUp);
+        });
+      });
+    }
+
+    // ==================== 7. 搭檔勝率渲染 ====================
+    function renderPartnerRowsHtml(pairs, statsMap) {
+      return pairs.map((pair, idx) => {
+        const p1 = statsMap[pair.ids[0]] || { name: '?', colorIdx: 0 };
+        const p2 = statsMap[pair.ids[1]] || { name: '?', colorIdx: 1 };
+        const hasGames = pair.total > 0;
+        const rateStr = hasGames ? `${pair.winRate.toFixed(1)}%` : '尚無場次';
+        const recentDots = pair.recent.slice(-5).map(r =>
+          r === 'W'
+            ? `<span class="w-2 h-2 rounded-full bg-emerald-400" title="勝"></span>`
+            : `<span class="w-2 h-2 rounded-full bg-rose-400" title="敗"></span>`
+        ).join('');
+
+        return `
+          <div class="rounded-xl bg-slate-950/75 border border-slate-800/90 px-3 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-5 text-xs font-black text-slate-500 tabular-nums shrink-0">#${idx + 1}</span>
+              <div class="flex -space-x-1.5 shrink-0">
+                ${renderAvatarHtml(p1, 'w-7 h-7 text-xs')}
+                ${renderAvatarHtml(p2, 'w-7 h-7 text-xs')}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs sm:text-sm font-black text-white truncate whitespace-nowrap">${escapeHtml(p1.name)} ＋ ${escapeHtml(p2.name)}</span>
+                  <div class="flex items-center gap-0.5 shrink-0">${recentDots}</div>
+                </div>
+                <div class="text-[11px] text-slate-400 tabular-nums whitespace-nowrap">
+                  <span class="text-emerald-400 font-bold">${pair.wins}勝</span> <span class="text-rose-400 font-bold">${pair.losses}敗</span> · 共 ${pair.total} 場
+                </div>
+              </div>
+            </div>
+
+            <div class="text-right shrink-0">
+              <div class="text-sm font-black tabular-nums whitespace-nowrap ${hasGames && pair.winRate >= 50 ? 'text-amber-300' : 'text-slate-300'}">${rateStr}</div>
+              <div class="w-16 h-1.5 rounded-full bg-slate-800 overflow-hidden mt-1 ml-auto">
+                <div class="h-full rounded-full ${pair.winRate >= 50 ? 'bg-amber-400' : 'bg-slate-500'}" style="width: ${hasGames ? pair.winRate : 0}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPartnersTab(pairs, h2hList, statsMap) {
+      document.getElementById('partners-recorded-matches-badge').textContent = `${appState.matches.length} 場已統計`;
+      document.getElementById('partners-full-list').innerHTML = renderPartnerRowsHtml(pairs, statsMap);
+
+      const h2hEl = document.getElementById('partners-h2h-list');
+      if (h2hList.length === 0) {
+        h2hEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">登錄雙打對戰後，將自動統計各組合正面交手勝負比</p>`;
+      } else {
+        h2hEl.innerHTML = h2hList.map(item => {
+          const a1 = statsMap[item.sideA[0]]?.name || '?';
+          const a2 = statsMap[item.sideA[1]]?.name || '?';
+          const b1 = statsMap[item.sideB[0]]?.name || '?';
+          const b2 = statsMap[item.sideB[1]]?.name || '?';
+          return `
+            <div class="rounded-xl bg-slate-950/75 border border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-slate-200 truncate whitespace-nowrap">${escapeHtml(a1)}+${escapeHtml(a2)}</span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-slate-800 font-black text-amber-300 tabular-nums whitespace-nowrap shrink-0">${item.winsA} 勝 : ${item.winsB} 勝</span>
+              <span class="font-bold text-slate-200 truncate whitespace-nowrap text-right">${escapeHtml(b1)}+${escapeHtml(b2)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // ==================== 8. 歷史戰績：可改名 + 展開顯示對戰記錄、影片連結與搭檔勝率 ====================
+    function renderHistoryTab() {
+      document.getElementById('history-count-badge').textContent = `共 ${appState.history.length} 期`;
+      const listEl = document.getElementById('history-list');
+
+      if (appState.history.length === 0) {
+        listEl.innerHTML = `
+          <div class="glass-card rounded-2xl p-8 text-center space-y-2">
+            <div class="text-3xl">🏛️</div>
+            <p class="text-sm font-bold text-slate-300">尚無已結算的歷史戰績</p>
+            <p class="text-xs text-slate-400">每月結算時點擊右上角「結算」，即可將當月排名、搭檔勝率與所有影片連結封存至此。</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = appState.history.map((season, sIdx) => {
+        const rankingsHtml = (season.rankings || []).map((r, idx) => `
+          <div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl bg-slate-950/75 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-5 font-black ${idx === 0 ? 'text-amber-400' : 'text-slate-400'} tabular-nums">#${idx + 1}</span>
+              ${renderAvatarHtml(r, 'w-6 h-6 text-[10px]')}
+              <span class="font-black text-white truncate whitespace-nowrap">${escapeHtml(r.name)}</span>
+            </div>
+            <div class="flex items-center gap-2 tabular-nums whitespace-nowrap shrink-0">
+              <span class="text-slate-400">${r.wins}勝 ${r.losses}敗</span>
+              <span class="font-black ${idx === 0 ? 'text-amber-300' : 'text-slate-200'}">${Number(r.winRate).toFixed(1)}%</span>
+            </div>
+          </div>
+        `).join('');
+
+        const archivedMatches = Array.isArray(season.matches) ? season.matches : [];
+        const archivedPairs = Array.isArray(season.partnerStats) ? season.partnerStats : [];
+
+        const archivedMatchesHtml = archivedMatches.length === 0
+          ? `<p class="text-xs text-slate-500 text-center py-3">此期結算未包含逐場對戰明細</p>`
+          : archivedMatches.map((m, mIdx) => {
+              const wNames = (m.winnerNames || []).join(' + ');
+              const lNames = (m.loserNames || []).join(' + ');
+              const scoreText = (m.winScore !== '' && m.winScore != null && m.lossScore !== '' && m.lossScore != null)
+                ? `<span class="text-amber-300 font-black ml-1">(${m.winScore}:${m.lossScore})</span>`
+                : '';
+              const videoLink = m.videoUrl
+                ? `<a href="${escapeHtml(m.videoUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-black whitespace-nowrap shrink-0">▶ 觀看影片</a>`
+                : `<span class="text-[10px] text-slate-600 whitespace-nowrap shrink-0">無影片</span>`;
+              return `
+                <div class="rounded-xl bg-slate-950/80 border border-slate-800/90 px-2.5 py-2 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <div class="text-[10px] text-slate-500 whitespace-nowrap">#${mIdx + 1} · ${escapeHtml(m.date || '')}${scoreText}</div>
+                    <div class="font-bold text-slate-200 truncate whitespace-nowrap mt-0.5">
+                      <span class="text-emerald-400">勝</span> ${escapeHtml(wNames)} <span class="text-slate-500">vs</span> <span class="text-rose-400">敗</span> ${escapeHtml(lNames)}
+                    </div>
+                  </div>
+                  ${videoLink}
+                </div>
+              `;
+            }).join('');
+
+        const archivedPartnersHtml = archivedPairs.length === 0
+          ? ''
+          : `<div class="pt-2 border-t border-slate-800/80 space-y-1.5">
+               <div class="text-[11px] font-black text-slate-300">🤝 本期搭檔勝率統計</div>
+               ${archivedPairs.map(ap => `
+                 <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg bg-slate-950/60">
+                   <span class="font-bold text-slate-200 whitespace-nowrap">${escapeHtml(ap.pairName)}</span>
+                   <span class="tabular-nums text-slate-300 whitespace-nowrap">${ap.wins}勝${ap.losses}敗 · <strong class="text-amber-300">${Number(ap.winRate).toFixed(1)}%</strong></span>
+                 </div>
+               `).join('')}
+             </div>`;
+
+        return `
+          <div class="glass-card rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div id="history-title-view-${season.id}" class="flex items-center gap-1.5 min-w-0">
+                <h3 class="text-sm font-black text-white truncate whitespace-nowrap">${escapeHtml(season.title)}</h3>
+                <button type="button" onclick="startRenameHistory('${season.id}')" title="修改歷史戰績名稱" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-amber-300 shrink-0">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                  </svg>
+                </button>
+              </div>
+              <div id="history-title-edit-${season.id}" class="hidden flex-1 flex items-center gap-1.5">
+                <input type="text" id="history-title-input-${season.id}" value="${escapeHtml(season.title)}" onkeydown="if(event.key==='Enter') saveRenameHistory('${season.id}')" class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-slate-950 border border-amber-400 text-white text-xs font-bold focus:outline-none" />
+                <button type="button" onclick="saveRenameHistory('${season.id}')" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-black whitespace-nowrap">儲存</button>
+              </div>
+              <span class="text-[10px] text-slate-400 whitespace-nowrap shrink-0">${escapeHtml(season.settledDate || '')}</span>
+            </div>
+
+            <div class="space-y-1.5">${rankingsHtml}</div>
+
+            <div class="pt-1 flex items-center justify-between gap-2">
+              <button type="button" onclick="toggleHistoryDetails('${season.id}')" class="flex-1 py-2 px-3 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/35 text-indigo-300 text-xs font-black flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <span>🎬 查看本期對戰記錄與影片 (${archivedMatches.length}場)</span>
+              </button>
+              <button type="button" onclick="deleteHistorySeason(${sIdx})" class="px-2.5 py-2 rounded-xl bg-slate-800/80 hover:bg-rose-500/20 text-slate-500 hover:text-rose-400 text-xs font-bold whitespace-nowrap">刪除</button>
+            </div>
+
+            <div id="history-details-${season.id}" class="hidden space-y-2.5 pt-2 border-t border-slate-800">
+              <div class="space-y-1.5">${archivedMatchesHtml}</div>
+              ${archivedPartnersHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startRenameHistory(seasonId) {
+      document.getElementById(`history-title-view-${seasonId}`).classList.add('hidden');
+      const editBox = document.getElementById(`history-title-edit-${seasonId}`);
+      editBox.classList.remove('hidden');
+      const input = document.getElementById(`history-title-input-${seasonId}`);
+      input.focus();
+      input.select();
+    }
+
+    function saveRenameHistory(seasonId) {
+      const input = document.getElementById(`history-title-input-${seasonId}`);
+      const newTitle = (input?.value || '').trim();
+      if (!newTitle) {
+        showToast('名稱不能為空', 'error');
+        return;
+      }
+      const target = appState.history.find(h => h.id === seasonId);
+      if (target) {
+        target.title = newTitle;
+        saveState();
+        renderAll();
+        showToast('已更新歷史戰績名稱');
+      }
+    }
+
+    function toggleHistoryDetails(seasonId) {
+      const panel = document.getElementById(`history-details-${seasonId}`);
+      if (panel) panel.classList.toggle('hidden');
+    }
+
+    function deleteHistorySeason(index) {
+      appState.history.splice(index, 1);
+      saveState();
+      renderAll();
+      showToast('已移除該期歷史戰績');
+    }
+
+    // ==================== 9. 紀錄戰績視窗與小羽球場互動邏輯 ====================
+    function openRecordMatchModal() {
+      document.getElementById('edit-match-id').value = '';
+      document.getElementById('modal-match-title').innerHTML = `<span>🏸</span><span>紀錄雙打戰績</span>`;
+      document.getElementById('match-date-input').value = getTodayDateString();
+      document.getElementById('match-win-score').value = '';
+      document.getElementById('match-loss-score').value = '';
+      document.getElementById('match-video-url').value = '';
+      courtSelection = { win: [], loss: [] };
+      renderCourtUI();
+
+      openModal('modal-match');
+    }
+
+    function openEditMatchModal(matchId, focusVideo = false) {
+      const m = appState.matches.find(item => item.id === matchId);
+      if (!m) return;
+
+      document.getElementById('edit-match-id').value = m.id;
+      document.getElementById('modal-match-title').innerHTML = `<span>✏️</span><span>編輯對戰記錄</span>`;
+      document.getElementById('match-date-input').value = m.date || getTodayDateString();
+      document.getElementById('match-win-score').value = m.winScore ?? '';
+      document.getElementById('match-loss-score').value = m.lossScore ?? '';
+      document.getElementById('match-video-url').value = m.videoUrl || '';
+      courtSelection = {
+        win: [...(m.winners || [])],
+        loss: [...(m.losers || [])]
+      };
+      renderCourtUI();
+      openModal('modal-match');
+
+      if (focusVideo) {
+        setTimeout(() => document.getElementById('match-video-url').focus(), 120);
+      }
+    }
+
+    function closeMatchModal() {
+      closeModal('modal-match');
+    }
+
+    function renderCourtUI() {
+      const poolEl = document.getElementById('court-player-pool');
+      poolEl.innerHTML = appState.players.map(p => {
+        const isWin = courtSelection.win.includes(p.id);
+        const isLoss = courtSelection.loss.includes(p.id);
+        let btnClass = 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-white';
+        let tag = '';
+        if (isWin) {
+          btnClass = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 opacity-70';
+          tag = '<span class="text-[10px] font-black text-emerald-400">勝</span>';
+        } else if (isLoss) {
+          btnClass = 'bg-rose-500/20 border-rose-400 text-rose-200 opacity-70';
+          tag = '<span class="text-[10px] font-black text-rose-400">敗</span>';
+        }
+        return `
+          <button type="button" onclick="togglePlayerInCourt('${p.id}')" class="py-2 px-1.5 rounded-xl border ${btnClass} flex items-center justify-center gap-1 transition-all active:scale-95">
+            ${renderAvatarHtml(p, 'w-5 h-5 text-[10px]')}
+            <span class="text-xs font-black truncate whitespace-nowrap">${escapeHtml(p.name)}</span>
+            ${tag}
+          </button>
+        `;
+      }).join('');
+
+      [0, 1].forEach(idx => {
+        const winSlot = document.getElementById(`court-slot-win-${idx}`);
+        const wId = courtSelection.win[idx];
+        const wPlayer = appState.players.find(p => p.id === wId);
+        if (wPlayer) {
+          winSlot.className = 'w-full h-10 rounded-xl border border-emerald-400 bg-emerald-500/25 flex items-center justify-center gap-1.5 text-xs font-black text-white shadow whitespace-nowrap';
+          winSlot.innerHTML = `${renderAvatarHtml(wPlayer, 'w-6 h-6 text-xs')}<span>${escapeHtml(wPlayer.name)}</span><span class="text-[10px] text-emerald-300 ml-0.5">✕</span>`;
+        } else {
+          winSlot.className = 'w-full h-10 rounded-xl border border-dashed border-emerald-400/50 bg-emerald-950/70 flex items-center justify-center text-xs font-bold text-emerald-200/70 whitespace-nowrap';
+          winSlot.innerHTML = `<span>${idx + 1}. 點選勝方</span>`;
+        }
+
+        const lossSlot = document.getElementById(`court-slot-loss-${idx}`);
+        const lId = courtSelection.loss[idx];
+        const lPlayer = appState.players.find(p => p.id === lId);
+        if (lPlayer) {
+          lossSlot.className = 'w-full h-10 rounded-xl border border-rose-400 bg-rose-500/25 flex items-center justify-center gap-1.5 text-xs font-black text-white shadow whitespace-nowrap';
+          lossSlot.innerHTML = `${renderAvatarHtml(lPlayer, 'w-6 h-6 text-xs')}<span>${escapeHtml(lPlayer.name)}</span><span class="text-[10px] text-rose-300 ml-0.5">✕</span>`;
+        } else {
+          lossSlot.className = 'w-full h-10 rounded-xl border border-dashed border-rose-400/50 bg-rose-950/70 flex items-center justify-center text-xs font-bold text-rose-200/70 whitespace-nowrap';
+          lossSlot.innerHTML = `<span>${idx + 3}. 點選敗方</span>`;
+        }
+      });
+    }
+
+    function togglePlayerInCourt(playerId) {
+      const wIdx = courtSelection.win.indexOf(playerId);
+      if (wIdx !== -1) {
+        courtSelection.win.splice(wIdx, 1);
+        renderCourtUI();
+        return;
+      }
+      const lIdx = courtSelection.loss.indexOf(playerId);
+      if (lIdx !== -1) {
+        courtSelection.loss.splice(lIdx, 1);
+        renderCourtUI();
+        return;
+      }
+
+      if (courtSelection.win.length < 2) {
+        courtSelection.win.push(playerId);
+        if (courtSelection.win.length === 2 && courtSelection.loss.length === 0 && appState.players.length === 4) {
+          const remaining = appState.players.filter(p => !courtSelection.win.includes(p.id)).map(p => p.id);
+          courtSelection.loss = remaining;
+        }
+      } else if (courtSelection.loss.length < 2) {
+        courtSelection.loss.push(playerId);
+      } else {
+        showToast('已選滿 4 位選手，點擊球員可取消重選', 'error');
+        return;
+      }
+      renderCourtUI();
+    }
+
+    function removeCourtSlot(side, idx) {
+      if (courtSelection[side][idx]) {
+        courtSelection[side].splice(idx, 1);
+        renderCourtUI();
+      }
+    }
+
+    function clearCourtSelection() {
+      courtSelection = { win: [], loss: [] };
+      renderCourtUI();
+    }
+
+    function swapCourtSides() {
+      const temp = courtSelection.win;
+      courtSelection.win = courtSelection.loss;
+      courtSelection.loss = temp;
+      renderCourtUI();
+    }
+
+    function normalizeVideoUrl(rawUrl) {
+      const trimmed = (rawUrl || '').trim();
+      if (!trimmed) return '';
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return `https://${trimmed}`;
+    }
+
+    function saveMatchFromModal() {
+      if (courtSelection.win.length !== 2 || courtSelection.loss.length !== 2) {
+        showToast('請在球場上選滿勝方 2 位與敗方 2 位選手', 'error');
+        return;
+      }
+
+      const editId = document.getElementById('edit-match-id').value;
+      const dateVal = document.getElementById('match-date-input').value || getTodayDateString();
+      const winScoreVal = document.getElementById('match-win-score').value.trim();
+      const lossScoreVal = document.getElementById('match-loss-score').value.trim();
+      const videoUrlVal = normalizeVideoUrl(document.getElementById('match-video-url').value);
+
+      if (editId) {
+        const existing = appState.matches.find(m => m.id === editId);
+        if (existing) {
+          existing.date = dateVal;
+          existing.winners = [...courtSelection.win];
+          existing.losers = [...courtSelection.loss];
+          existing.winScore = winScoreVal;
+          existing.lossScore = lossScoreVal;
+          existing.videoUrl = videoUrlVal;
+        }
+        showToast('已更新對戰記錄並重算勝率與連勝敗');
+      } else {
+        appState.matches.push({
+          id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          date: dateVal,
+          winners: [...courtSelection.win],
+          losers: [...courtSelection.loss],
+          winScore: winScoreVal,
+          lossScore: lossScoreVal,
+          videoUrl: videoUrlVal
+        });
+        selectedMatchDate = dateVal;
+        showToast('已成功紀錄本場戰績！');
+      }
+
+      saveState();
+      closeMatchModal();
+      renderAll();
+    }
+
+    function deleteMatch(matchId) {
+      const idx = appState.matches.findIndex(m => m.id === matchId);
+      if (idx === -1) return;
+      appState.matches.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast('已刪除該場對戰並精準重算連勝敗');
+    }
+
+    // ==================== 10. 大頭貼上傳裁切 & 選手管理 ====================
+    function openAvatarPicker(playerId) {
+      avatarTargetPlayerId = playerId;
+      const input = document.getElementById('avatar-file-input');
+      input.value = '';
+      input.click();
+    }
+
+    function triggerAvatarUploadFromEdit() {
+      const pid = document.getElementById('edit-player-id').value;
+      closeModal('modal-player-edit');
+      openAvatarPicker(pid);
+    }
+
+    document.getElementById('avatar-file-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !avatarTargetPlayerId) return;
+
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const size = 180;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          const player = appState.players.find(p => p.id === avatarTargetPlayerId);
+          if (player) {
+            player.avatar = dataUrl;
+            saveState();
+            renderAll();
+            showToast(`已更新「${player.name}」的大頭貼！`);
+          }
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function openPlayerEditModal(playerId) {
+      const p = appState.players.find(item => item.id === playerId);
+      if (!p) return;
+      document.getElementById('edit-player-id').value = p.id;
+      document.getElementById('edit-player-modal-title').textContent = `選手設定 · ${p.name}`;
+      document.getElementById('edit-player-base-wins').value = p.baseWins || 0;
+      document.getElementById('edit-player-base-losses').value = p.baseLosses || 0;
+      openModal('modal-player-edit');
+    }
+
+    function savePlayerBaseStats() {
+      const pid = document.getElementById('edit-player-id').value;
+      const p = appState.players.find(item => item.id === pid);
+      if (!p) return;
+      p.baseWins = Math.max(0, parseInt(document.getElementById('edit-player-base-wins').value, 10) || 0);
+      p.baseLosses = Math.max(0, parseInt(document.getElementById('edit-player-base-losses').value, 10) || 0);
+      saveState();
+      closeModal('modal-player-edit');
+      renderAll();
+      showToast(`已更新「${p.name}」的基準戰績`);
+    }
+
+    function deletePlayerConfirm() {
+      if (appState.players.length <= 2) {
+        showToast('至少需保留 2 位選手', 'error');
+        return;
+      }
+      const pid = document.getElementById('edit-player-id').value;
+      const idx = appState.players.findIndex(p => p.id === pid);
+      if (idx !== -1) {
+        const name = appState.players[idx].name;
+        appState.players.splice(idx, 1);
+        saveState();
+        closeModal('modal-player-edit');
+        renderAll();
+        showToast(`已移除選手「${name}」`);
+      }
+    }
+
+    function confirmAddPlayer() {
+      const name = (document.getElementById('new-player-name').value || '').trim();
+      if (!name) {
+        showToast('請輸入選手名字', 'error');
+        return;
+      }
+      const wins = Math.max(0, parseInt(document.getElementById('new-player-wins').value, 10) || 0);
+      const losses = Math.max(0, parseInt(document.getElementById('new-player-losses').value, 10) || 0);
+      appState.players.push({
+        id: `p_${Date.now()}`,
+        name,
+        baseWins: wins,
+        baseLosses: losses,
+        avatar: '',
+        colorIdx: appState.players.length % AVATAR_GRADIENTS.length
+      });
+      saveState();
+      closeModal('modal-player');
+      document.getElementById('new-player-name').value = '';
+      renderAll();
+      showToast(`已新增選手「${name}」`);
+    }
+
+    // ==================== 11. 月度結算封存邏輯 ====================
+    function openSettleModal() {
+      const now = new Date();
+      const defaultTitle = `${now.getFullYear()}年${now.getMonth() + 1}月 處理組月度結算`;
+      document.getElementById('settle-season-title').value = defaultTitle;
+      openModal('modal-settle');
+    }
+
+    function confirmSettleSeason() {
+      const title = (document.getElementById('settle-season-title').value || '').trim() || '月度戰績結算';
+      const resetCurrent = document.getElementById('settle-reset-current').checked;
+
+      const { rankedPlayers, statsMap } = calculateStatsFromDataset(appState.players, appState.matches);
+      const { pairs } = calculatePartnerStats(appState.players, appState.matches);
+
+      const snapshotRankings = rankedPlayers.map(p => ({
+        name: p.name,
+        avatar: p.avatar || '',
+        colorIdx: p.colorIdx,
+        wins: p.wins,
+        losses: p.losses,
+        winRate: p.winRate
+      }));
+
+      const snapshotMatches = appState.matches.map(m => ({
+        date: m.date,
+        winnerNames: (m.winners || []).map(id => statsMap[id]?.name || '?'),
+        loserNames: (m.losers || []).map(id => statsMap[id]?.name || '?'),
+        winScore: m.winScore ?? '',
+        lossScore: m.lossScore ?? '',
+        videoUrl: m.videoUrl || ''
+      }));
+
+      const snapshotPartners = pairs.filter(pr => pr.total > 0).map(pr => ({
+        pairName: `${statsMap[pr.ids[0]]?.name || '?'}+${statsMap[pr.ids[1]]?.name || '?'}`,
+        wins: pr.wins,
+        losses: pr.losses,
+        winRate: pr.winRate
+      }));
+
+      appState.history.unshift({
+        id: `h_${Date.now()}`,
+        title,
+        settledDate: getTodayDateString(),
+        rankings: snapshotRankings,
+        matches: snapshotMatches,
+        partnerStats: snapshotPartners
+      });
+
+      if (resetCurrent) {
+        appState.players.forEach(p => {
+          p.baseWins = 0;
+          p.baseLosses = 0;
+        });
+        appState.matches = [];
+        selectedMatchDate = '';
+      }
+
+      saveState();
+      closeModal('modal-settle');
+      renderAll();
+      switchTab('history');
+      showToast('已成功封存至「歷史戰績」！');
+    }
+
+    // ==================== 12. 全螢幕動態排名競賽與頒獎台動畫 ====================
+    let animTimer = null;
+    let confettiFrame = null;
+
+    function startRankingAnimation() {
+      const { rankedPlayers } = calculateStatsFromDataset(appState.players, appState.matches);
+      if (rankedPlayers.length === 0) return;
+
+      const modal = document.getElementById('modal-animation');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const stageRace = document.getElementById('anim-stage-race');
+      const stagePodium = document.getElementById('anim-stage-podium');
+      stageRace.classList.remove('hidden');
+      stagePodium.classList.add('hidden');
+
+      const raceBarsEl = document.getElementById('anim-race-bars');
+      const shuffled = [...rankedPlayers].sort(() => Math.random() - 0.5);
+
+      raceBarsEl.innerHTML = shuffled.map(p => `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-black">
+            <div class="flex items-center gap-2">
+              ${renderAvatarHtml(p, 'w-7 h-7 text-xs')}
+              <span>${escapeHtml(p.name)}</span>
+            </div>
+            <span id="race-pct-${p.id}" class="tabular-nums text-amber-300">0.0%</span>
+          </div>
+          <div class="w-full h-4 rounded-full bg-slate-900 border border-slate-800 overflow-hidden p-0.5">
+            <div id="race-bar-${p.id}" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-[1800ms] ease-out" style="width: 4%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      requestAnimationFrame(() => {
+        rankedPlayers.forEach(p => {
+          const bar = document.getElementById(`race-bar-${p.id}`);
+          const pct = document.getElementById(`race-pct-${p.id}`);
+          if (bar) bar.style.width = `${Math.max(8, p.winRate)}%`;
+          if (pct) {
+            let cur = 0;
+            const target = p.winRate;
+            const step = target / 35;
+            const counter = setInterval(() => {
+              cur += step;
+              if (cur >= target) {
+                cur = target;
+                clearInterval(counter);
+              }
+              pct.textContent = `${cur.toFixed(1)}% (${p.wins}勝${p.losses}敗)`;
+            }, 45);
+          }
+        });
+      });
+
+      clearTimeout(animTimer);
+      animTimer = setTimeout(() => {
+        stageRace.classList.add('hidden');
+        stagePodium.classList.remove('hidden');
+        renderPodiumStage(rankedPlayers);
+        launchConfetti();
+      }, 2200);
+    }
+
+    function renderPodiumStage(rankedPlayers) {
+      const top3 = [rankedPlayers[1], rankedPlayers[0], rankedPlayers[2]];
+      const configs = [
+        { rank: 2, height: 'h-28 sm:h-36', grad: 'from-slate-400 to-slate-600', medal: '🥈' },
+        { rank: 1, height: 'h-36 sm:h-48', grad: 'from-amber-300 via-amber-500 to-orange-600', medal: '👑' },
+        { rank: 3, height: 'h-24 sm:h-32', grad: 'from-orange-500 to-amber-800', medal: '🥉' }
+      ];
+
+      document.getElementById('anim-podium-pillars').innerHTML = top3.map((p, i) => {
+        if (!p) return `<div></div>`;
+        const cfg = configs[i];
+        return `
+          <div class="flex flex-col items-center text-center">
+            <div class="text-xl sm:text-2xl mb-1">${cfg.medal}</div>
+            ${renderAvatarHtml(p, cfg.rank === 1 ? 'w-14 h-14 text-lg border-2 border-amber-300' : 'w-11 h-11 text-sm')}
+            <div class="font-black text-sm mt-1.5 text-white whitespace-nowrap">${escapeHtml(p.name)}</div>
+            <div class="text-[11px] font-bold text-amber-300 tabular-nums whitespace-nowrap">${p.winRate.toFixed(1)}%</div>
+            <div class="text-[10px] text-slate-400 mb-2 tabular-nums whitespace-nowrap">${p.wins}勝 ${p.losses}敗</div>
+            <div class="w-full ${cfg.height} rounded-t-2xl bg-gradient-to-b ${cfg.grad} flex items-start justify-center pt-3 shadow-2xl">
+              <span class="text-2xl sm:text-3xl font-black text-slate-950/80">${cfg.rank}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const others = rankedPlayers.slice(3);
+      document.getElementById('anim-podium-others').innerHTML = others.map((p, idx) => `
+        <div class="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2">
+            <span class="font-black text-slate-400">#${idx + 4}</span>
+            ${renderAvatarHtml(p, 'w-6 h-6 text-[10px]')}
+            <span class="font-bold text-white">${escapeHtml(p.name)}</span>
+          </div>
+          <span class="tabular-nums text-slate-300">${p.wins}勝 ${p.losses}敗 · <strong>${p.winRate.toFixed(1)}%</strong></span>
+        </div>
+      `).join('');
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#fbbf24', '#34d399', '#60a5fa', '#f472b6', '#f97316'];
+      const particles = Array.from({ length: 70 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2 + Math.random() * 3.5,
+        vx: -1.5 + Math.random() * 3,
+        rot: Math.random() * Math.PI * 2,
+        vrot: -0.08 + Math.random() * 0.16
+      }));
+
+      cancelAnimationFrame(confettiFrame);
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(pt => {
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.rot += pt.vrot;
+          if (pt.y > canvas.height + 20) {
+            pt.y = -15;
+            pt.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(pt.x, pt.y);
+          ctx.rotate(pt.rot);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(-pt.w / 2, -pt.h / 2, pt.w, pt.h);
+          ctx.restore();
+        });
+        confettiFrame = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function closeAnimationModal() {
+      clearTimeout(animTimer);
+      cancelAnimationFrame(confettiFrame);
+      closeModal('modal-animation');
+    }
+
+    // ==================== 13. 分享最新戰績網址 & 完整同步碼匯出匯入 ====================
+    function openShareSyncModal() {
+      const baseUrl = window.location.href.split('#')[0];
+      const encoded = encodeStateToHashPayload(appState);
+      const shareUrl = `${baseUrl}#data=${encoded}`;
+      document.getElementById('share-live-url-input').value = shareUrl;
+      document.getElementById('sync-code-textarea').value = JSON.stringify(appState);
+      openModal('modal-share');
+    }
+
+    function copyTextFallback(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      temp.setSelectionRange(0, 999999);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (_) {}
+      document.body.removeChild(temp);
+      return ok;
+    }
+
+    function copyShareLiveUrl() {
+      const input = document.getElementById('share-live-url-input');
+      if (!input) return;
+      input.select();
+      input.setSelectionRange(0, 999999);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (_) {}
+      if (!ok) ok = copyTextFallback(input.value);
+      if (ok) {
+        showToast('已複製最新戰績網址！傳給球友打開即同步');
+      } else {
+        showToast('請長按網址欄位進行全選複製', 'error');
+      }
+    }
+
+    function exportAndCopySyncCode() {
+      const fullJson = JSON.stringify(appState);
+      const ta = document.getElementById('sync-code-textarea');
+      ta.value = fullJson;
+      ta.select();
+      ta.setSelectionRange(0, 999999);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (_) {}
+      if (!ok) ok = copyTextFallback(fullJson);
+      if (ok) {
+        showToast('已複製完整同步碼（含大頭貼）！');
+      } else {
+        showToast('請長按同步碼框全選複製', 'error');
+      }
+    }
+
+    function importFromSyncCode() {
+      const raw = (document.getElementById('sync-code-textarea').value || '').trim();
+      if (!raw) {
+        showToast('請先貼上同步碼再按匯入', 'error');
+        return;
+      }
+      try {
+        // 支援貼上整段網址（含 #data=...）或完整 JSON 同步碼
+        let imported = null;
+        if (raw.includes('#data=')) {
+          const payload = raw.split('#data=')[1].trim();
+          imported = decodeStateFromHashPayload(payload, appState.players);
+        } else {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.players) && parsed.players.length > 0) {
+            imported = {
+              players: parsed.players,
+              matches: Array.isArray(parsed.matches) ? parsed.matches : [],
+              history: Array.isArray(parsed.history) ? parsed.history : [],
+              updatedAt: Date.now()
+            };
+          }
+        }
+
+        if (!imported) {
+          showToast('同步碼格式不正確，請確認完整貼上', 'error');
+          return;
+        }
+
+        appState = imported;
+        saveState();
+        renderAll();
+        closeModal('modal-share');
+        showToast('已成功匯入並還原最新戰績！');
+      } catch (e) {
+        showToast('同步碼解析失敗，請確認內容未被截斷', 'error');
+      }
+    }
+
+    // ==================== 14. 分頁切換與事件綁定 ====================
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isTarget = btn.dataset.tab === tabName;
+        btn.className = isTarget
+          ? 'tab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-black transition-all whitespace-nowrap text-center bg-slate-800 text-white shadow'
+          : 'tab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all whitespace-nowrap text-center';
+      });
+
+      ['leaderboard', 'matches', 'partners', 'history'].forEach(name => {
+        const sec = document.getElementById(`tab-${name}`);
+        if (sec) sec.classList.toggle('hidden', name !== tabName);
+      });
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('btn-record-match').addEventListener('click', openRecordMatchModal);
+    document.getElementById('btn-settle-month').addEventListener('click', openSettleModal);
+    document.getElementById('btn-add-player').addEventListener('click', () => openModal('modal-player'));
+    document.getElementById('btn-play-animation').addEventListener('click', startRankingAnimation);
+    document.getElementById('btn-share-sync').addEventListener('click', openShareSyncModal);
+
+    document.getElementById('match-filter-calendar').addEventListener('change', (e) => {
+      if (e.target.value) {
+        selectedMatchDate = e.target.value;
+        renderAll();
+      }
+    });
+
+    // 立即同步渲染初始畫面（零網路請求、零卡死風險）
+    renderAll();
+  </script>
+</body>
+</html>
